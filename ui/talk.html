@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Talking Head Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0b0d17; --panel:#131627; --panel2:#1a1e33; --line:#262b45; --text:#eef0fa; --muted:#8f96b8; --accent:#7c5cff; --accent2:#22d3ee; --ok:#34d399; --err:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 Inter, system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 24px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; font-weight:800; }
+  header h1 { font-size:17px; margin:0; font-weight:800; }
+  nav { display:flex; gap:4px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:3px; }
+  nav a { color:var(--muted); text-decoration:none; padding:6px 14px; border-radius:8px; font-weight:500; }
+  nav a.on { background:var(--accent); color:#fff; }
+  .spacer { flex:1; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:20px; padding:20px 24px; max-width:1600px; margin:0 auto; }
+  @media (max-width:1000px) { main { grid-template-columns:1fr; padding:16px; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:20px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 14px; font-weight:600; display:flex; align-items:center; gap:10px; }
+  .card h2 .n { background:var(--accent); color:#fff; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12px; letter-spacing:0; }
+  label.f { display:block; font-size:12px; color:var(--muted); margin:0 0 6px; font-weight:500; }
+  input[type=text], select, textarea { width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:8px 11px; font:inherit; outline:none; }
+  textarea { resize:vertical; }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:12px; }
+  .btn { background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn.primary { background:linear-gradient(90deg,var(--accent),#5b8cff 60%,var(--accent2)); border:0; color:#fff; }
+  .btn.big { width:100%; padding:13px; font-size:15px; }
+  .btn.sm { padding:4px 10px; font-size:12px; }
+  .drop { border:2px dashed var(--line); border-radius:14px; padding:34px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop:hover, .drop.over { border-color:var(--accent); color:var(--text); }
+  .drop b { color:var(--text); font-size:16px; display:block; margin-bottom:4px; }
+  .seg { display:grid; grid-template-columns:76px 1fr; gap:12px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); margin-bottom:10px; }
+  .seg.has { border-color:var(--accent); }
+  .seg .t { font-variant-numeric:tabular-nums; color:var(--accent2); font-weight:600; cursor:pointer; font-size:13px; }
+  .seg .t small { display:block; color:var(--muted); font-weight:400; }
+  .words { line-height:1.9; }
+  .word { padding:1px 3px; border-radius:5px; cursor:text; }
+  .word:hover { background:rgba(124,92,255,.25); }
+  .word[contenteditable=true] { outline:1px solid var(--accent); background:#0e1020; }
+  .ov { display:grid; grid-template-columns:150px 1fr 1fr auto; gap:8px; margin-top:8px; align-items:center; }
+  @media (max-width:700px) { .ov { grid-template-columns:1fr; } }
+  .ov select, .ov input { padding:6px 9px; font-size:13px; }
+  .zoom { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  aside .card { position:sticky; top:20px; }
+  video { width:100%; border-radius:12px; background:#000; max-height:60vh; }
+  .bar { height:8px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-top:12px; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s; }
+  .pmeta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:6px; }
+  pre.log { max-height:150px; overflow:auto; background:#0e1020; border-radius:10px; padding:8px 10px; font:11px/1.5 ui-monospace,monospace; color:var(--muted); margin:8px 0 0; white-space:pre-wrap; }
+  .qc { margin-top:12px; font-size:13px; }
+  .qc div { padding:3px 0; }
+  .ok { color:var(--ok); } .bad { color:var(--err); }
+  .muted { color:var(--muted); }
+  .note { font-size:12px; color:var(--muted); line-height:1.6; margin-top:8px; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--err); color:#fff; padding:10px 18px; border-radius:10px; font-weight:600; display:none; z-index:20; max-width:90vw; }
+  .toast.info { background:var(--accent); }
+  .hidden { display:none !important; }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .star{display:block;margin-top:6px;padding:2px 6px;font-size:11px;white-space:nowrap}
+  .star.on{background:#f59e0b;color:#111;border-color:#f59e0b}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">▶</div>
+  <h1>Script → Video</h1>
+  <nav><a href="/">Slides</a><a href="/talk.html" class="on">Talking Head</a><a href="/ai.html">AI Animated</a></nav>
+  <div class="spacer"></div>
+  <select id="pick" style="width:auto;min-width:220px"></select>
+</header>
+
+<main>
+  <section>
+    <div class="card" id="uploadCard">
+      <h2><span class="n">1</span> Upload your video</h2>
+      <div class="grid">
+        <div><label class="f">Project name</label><input type="text" id="name" placeholder="e.g. google-maps-reel" /></div>
+        <div><label class="f">Language you speak</label>
+          <select id="language"><option value="auto">Auto-detect</option><option value="hi">Hindi / Hinglish</option><option value="en">English</option></select></div>
+        <div><label class="f">Accuracy</label>
+          <select id="model"><option value="base">Fast (base)</option><option value="small" selected>Balanced (small)</option><option value="medium">Best (medium, slow)</option></select></div>
+      </div>
+      <div class="drop" id="drop"><b>Drop a video here or click to choose</b>MP4 or MOV from your phone. It stays on your computer.</div>
+      <input type="file" id="file" accept="video/*" class="hidden" />
+      <div class="note">Tip: record vertically, in a quiet room, facing a window. Pauses between ideas help the editor cut cleanly.</div>
+    </div>
+
+    <div class="card hidden" id="editCard">
+      <h2><span class="n">2</span> Edit: captions, animations, zooms</h2>
+      <div class="tabs">
+        <button class="btn sm" id="allZoom">Alternate zoom cuts</button>
+        <button class="btn sm" id="noZoom">No zooms</button>
+        <button class="btn sm" id="clearOv">Remove all animations</button>
+      </div>
+      <div id="review" class="note" style="margin:0 0 12px"></div>
+      <div class="note" style="margin:0 0 12px">Click a time to preview it. Click a word to fix its spelling. For each idea you can add a <b>pop-up</b> label over your face, or a <b>full-screen animation</b> (title, number, list, quote, kinetic words, code) while you keep talking.</div>
+      <div id="segs"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Preview &amp; render</h2>
+      <div id="empty" class="muted">Upload a video to start.</div>
+      <div id="side" class="hidden">
+        <video id="player" controls playsinline></video>
+        <div class="grid" style="margin-top:12px">
+          <div><label class="f">Output</label><select id="format"><option value="portrait">9:16 Reel/Short</option><option value="landscape">16:9 YouTube</option><option value="square">1:1</option></select></div>
+          <div><label class="f">Theme</label><select id="theme"><option>midnight</option><option>sunset</option><option>forest</option><option>paper</option><option>mono</option></select></div>
+          <div><label class="f">Captions</label><select id="captions"><option value="true">On</option><option value="false">Off</option></select></div>
+          <div><label class="f">Sound effects</label><select id="sfx"><option value="true">On</option><option value="false">Off</option></select></div>
+          <div><label class="f">Caption look</label><select id="captionStyle"><option value="keyword">Keyword (yellow key word)</option><option value="karaoke">Karaoke line</option><option value="oneword">One word at a time</option><option value="bold">Bold pop (3 words)</option></select></div>
+          <div><label class="f">Caption position</label><select id="captionPos"><option value="middle">Middle (recommended)</option><option value="bottom">Bottom</option></select></div>
+          <div><label class="f">Jump cuts (remove pauses)</label><select id="jumpCuts"><option value="natural">Natural</option><option value="tight">Tight (reels)</option><option value="off">Off</option></select></div>
+          <div><label class="f">Clean up voice</label><select id="cleanAudio"><option value="true">On (noise + level)</option><option value="false">Off</option></select></div>
+        </div>
+        <label class="f">Hook headline (first 3 s, optional)</label>
+        <input type="text" id="hook" placeholder="e.g. Stop doing this in your reels ✕" style="width:100%;margin-bottom:8px" />
+        <div class="grid">
+          <div><label class="f">End card (last 3 s)</label><select id="ctaType"><option value="comment">Comment KEYWORD</option><option value="save">Save this</option><option value="follow">Follow @handle</option><option value="series">Part 2</option><option value="custom">My own words</option></select></div>
+          <div><label class="f">End card text</label><input type="text" id="cta" placeholder="GUIDE / @handle / your words" style="width:100%" /></div>
+          <div><label class="f">Background</label><select id="background"><option value="none">Original</option><option value="blur">Blurred (cut-out me)</option><option value="theme">Theme colours (cut-out me)</option></select></div>
+          <div><label class="f">Music (made in code, free)</label><select id="music"><option value="off">Off</option><option value="lofi">Lo-fi</option><option value="upbeat">Upbeat</option><option value="corporate">Corporate</option><option value="cinematic">Cinematic</option><option value="ambient">Soft ambient</option></select></div>
+        </div>
+        <div class="note" style="margin:0 0 12px">End card: leave the text empty to skip it. Background and "big text behind me" cut you out of the video on your computer (MediaPipe); the first render takes a little longer. Click “+ Use as opening” on your best moment to copy it to the very start.</div>
+        <button class="btn" id="transcribeBtn" style="width:100%">Transcribe again</button>
+        <button class="btn primary big" id="renderBtn" style="margin-top:10px">Render video</button>
+        <div id="progress" class="hidden">
+          <div class="bar"><i id="barFill"></i></div>
+          <div class="pmeta"><span id="stageText">Starting</span><span id="pct">0%</span></div>
+          <details><summary class="muted" style="cursor:pointer;font-size:12px">Log</summary><pre class="log" id="log"></pre></details>
+        </div>
+        <div id="result" class="hidden">
+          <h2 style="margin:18px 0 8px">Result</h2>
+          <video id="final" controls playsinline></video>
+          <a class="btn" id="download" style="display:block;text-align:center;margin-top:8px;text-decoration:none" download>Download MP4</a>
+          <div class="qc" id="qc"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS = {get:(k)=>{try{return localStorage.getItem(k)}catch{return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let proj = null, cfg = null, watcher = null;
+const fmt = (s) => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function toast(m, info) { const t=$('toast'); t.textContent=m; t.className='toast'+(info?' info':''); t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',5000); }
+async function api(url, opts={}) {
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
+  return j;
+}
+
+// ---------- upload ----------
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); };
+$('file').onchange = () => $('file').files[0] && upload($('file').files[0]);
+
+async function upload(file) {
+  if (watcher) return toast('Wait for the current job to finish');
+  drop.innerHTML = `<b>Uploading ${esc(file.name)}…</b>${(file.size/1e6).toFixed(0)} MB`;
+  try {
+    const name = $('name').value || file.name.replace(/\.[^.]+$/, '');
+    const r = await fetch(`/api/talk/upload?name=${encodeURIComponent(name)}&filename=${encodeURIComponent(file.name)}`, {method:'POST', body:file});
+    const p = await r.json();
+    if (!r.ok) throw new Error(p.error || 'Upload failed');
+    LS.set('talk', p.slug);
+    await loadList(p.slug);
+    render(p);
+    startJob('transcribe');
+  } catch (e) { toast(e.message); }
+  drop.innerHTML = '<b>Drop a video here or click to choose</b>MP4 or MOV from your phone. It stays on your computer.';
+}
+
+// ---------- editor ----------
+function render(p) {
+  proj = p;
+  const has = Boolean(p);
+  $('empty').classList.toggle('hidden', has);
+  $('side').classList.toggle('hidden', !has);
+  $('editCard').classList.toggle('hidden', !(has && p.segments.length));
+  if (!has) return;
+  const st = {...DEFAULTS, ...p.settings};
+  for (const k of SETTING_KEYS) $(k).value = String(st[k]);
+  for (const k of ['hook','cta']) if (document.activeElement !== $(k)) $(k).value = st[k] || '';
+  $('language').value = st.language; $('model').value = st.model;
+  const rv = p.review;
+  $('review').innerHTML = rv ? `<b>Script check: ${rv.score}/100</b>. ${esc(rv.summary)}${rv.issues.length ? '<ul style="margin:6px 0 0 18px;padding:0">' + rv.issues.map((i) => `<li>${i.at != null ? `<a href="#" data-at="${i.at}">${fmt(i.at)}</a> ` : ''}${esc(i.message)}</li>`).join('') + '</ul>' : ''}` : '';
+  $('review').classList.toggle('hidden', !rv);
+  $('review').querySelectorAll('[data-at]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $('player').currentTime = Number(a.dataset.at); $('player').play(); }));
+  if (p.source && !$('player').src.includes(`/media/talk/${p.slug}/`)) $('player').src = `/media/talk/${p.slug}/source.mp4`;
+  $('renderBtn').disabled = !p.segments.length || Boolean(watcher);
+  $('transcribeBtn').disabled = Boolean(watcher);
+  if (p.video) showResult(p.video, p.qc);
+
+  const LABELS = {'':'— none —',popup:'Pop-up label',checklist:'Pop-up: ✓/✕ checklist',counter:'Pop-up: count-up number',phone:'Pop-up: phone screenshot',behind:'Big text behind me',title:'Full: title',stat:'Full: number',bullets:'Full: list',quote:'Full: quote',words:'Full: kinetic words',code:'Full: code'};
+  const HINTS = {
+    popup: ['Big text', 'Small text (optional)'],
+    checklist: ['Title (optional)', '✓ Do this; ✕ Not this; or plain steps'],
+    counter: ['2.4K → 3.7M  or  ₹50,000', 'Label, e.g. views in 30 days'],
+    phone: ['Text on the screen (if no image)', 'Arrow label, e.g. my exact setup'],
+    behind: ['ONE BIG WORD', 'Small line under it (optional)'],
+    bullets: ['Title', 'Items separated by ;'],
+    code: ['Title above code', 'Code (use ; for new line)'],
+  };
+  const opts = (sel) => ['', ...cfg.overlayTypes].map((t) => `<option value="${t}" ${t===sel?'selected':''}>${LABELS[t] ?? t}</option>`).join('');
+  const hookSeg = (p.settings || {}).hookSeg;
+  $('segs').innerHTML = p.segments.map((s) => {
+    const words = p.words.map((w, i) => ({...w, i})).filter((w) => w.start >= s.start - 0.01 && w.start < s.end + 0.01);
+    const o = s.overlay || {};
+    const isList = o.type === 'bullets' || o.type === 'checklist', isCode = o.type === 'code', isPhone = o.type === 'phone';
+    const hint = HINTS[o.type] || ['Big text, e.g. 2 lakh km/s', 'Small text (optional)'];
+    return `<div class="seg ${s.overlay ? 'has' : ''}" data-id="${s.id}">
+      <div class="t" data-seek="${s.start}">${fmt(s.start)}<small>${(s.end - s.start).toFixed(1)}s</small><button class="btn sm star ${hookSeg === s.id ? 'on' : ''}" data-hook title="Copy this moment to the very start of the video (hook)">${hookSeg === s.id ? '★ Opening' : '+ Use as opening'}</button></div>
+      <div>
+        <div class="words">${words.map((w) => `<span class="word" data-w="${w.i}">${esc(w.text)}</span>`).join(' ')}</div>
+        <div class="ov">
+          <select data-k="type">${opts(o.type || '')}</select>
+          <input type="text" data-k="headline" placeholder="${esc(hint[0])}" value="${esc(o.headline)}" ${s.overlay ? '' : 'disabled'} />
+          ${isList || isCode ? `<input type="text" data-k="${isList ? 'bullets' : 'code'}" placeholder="${esc(hint[1])}" value="${esc(isList ? (o.bullets||[]).join('; ') : (o.code||'').replace(/\n/g, '; '))}" />`
+            : `<input type="text" data-k="sub" placeholder="${esc(hint[1])}" value="${esc(o.sub)}" ${s.overlay ? '' : 'disabled'} />`}
+          ${isPhone ? `<label class="btn sm" style="cursor:pointer">${o.image ? '✓ image' : 'Add image'}<input type="file" accept="image/*" data-img hidden /></label>` : ''}
+          <label class="zoom"><input type="checkbox" data-k="zoom" ${s.zoom > 1 ? 'checked' : ''} /> zoom</label>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  $('segs').querySelectorAll('.seg').forEach((el) => {
+    const id = el.dataset.id;
+    el.querySelector('[data-seek]').onclick = () => { const v=$('player'); v.currentTime = Number(el.querySelector('[data-seek]').dataset.seek); v.play(); };
+    const save = () => {
+      const type = el.querySelector('[data-k=type]').value;
+      const get = (k) => el.querySelector(`[data-k=${k}]`)?.value ?? '';
+      const cur = proj.segments.find((x) => x.id === id).overlay || {};
+      const overlay = type ? {type, image: cur.image || '', headline: get('headline'), sub: get('sub'), bullets: get('bullets').split(';').map((x)=>x.trim()).filter(Boolean), code: get('code').split(';').map((x)=>x.trim()).join('\n')} : null;
+      if (overlay && !overlay.headline) {
+        const seg = proj.segments.find((x) => x.id === id);
+        overlay.headline = type === 'stat' || type === 'counter' ? (seg.text.match(/[\d,.]+\s*\S*/)?.[0] || '100%') : seg.text.split(' ').slice(0, 5).join(' ');
+      }
+      patch({segments: [{id, overlay, zoom: el.querySelector('[data-k=zoom]').checked ? 1.12 : 1}]});
+    };
+    el.querySelectorAll('[data-k]').forEach((inp) => (inp.onchange = save));
+    el.querySelector('[data-hook]').onclick = (e) => { e.stopPropagation(); patch({settings: {hookSeg: proj.settings.hookSeg === id ? null : id}}); };
+    const img = el.querySelector('[data-img]');
+    if (img) img.onchange = async () => {
+      const file = img.files[0]; if (!file) return;
+      try {
+        const r = await fetch(`/api/talk/${proj.slug}/image?filename=${encodeURIComponent(file.name)}`, {method: 'POST', body: file});
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed');
+        const o = proj.segments.find((x) => x.id === id).overlay;
+        patch({segments: [{id, overlay: {...o, image: j.image}}]});
+      } catch (e) { toast(e.message); }
+    };
+    el.querySelectorAll('.word').forEach((w) => {
+      w.onclick = () => { w.contentEditable = 'true'; w.focus(); document.getSelection().selectAllChildren(w); };
+      w.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); w.blur(); } };
+      w.onblur = () => {
+        w.contentEditable = 'false';
+        const i = Number(w.dataset.w), text = w.textContent.trim();
+        if (text && text !== proj.words[i].text) { const words = proj.words.slice(); words[i] = {...words[i], text}; patch({words}); }
+      };
+    });
+  });
+}
+async function patch(body) { try { render(await api(`/api/talk/${proj.slug}`, {method:'PUT', body})); } catch (e) { toast(e.message); } }
+$('allZoom').onclick = () => patch({segments: proj.segments.map((s, i) => ({id: s.id, zoom: i % 2 ? 1.12 : 1}))});
+$('noZoom').onclick = () => patch({segments: proj.segments.map((s) => ({id: s.id, zoom: 1}))});
+$('clearOv').onclick = () => patch({segments: proj.segments.map((s) => ({id: s.id, overlay: null}))});
+const DEFAULTS = {captionStyle: 'keyword', captionPos: 'middle', jumpCuts: 'natural', cleanAudio: true, hook: '', cta: '', ctaType: 'comment', background: 'none', music: 'off'};
+const SETTING_KEYS = ['format','theme','captions','sfx','captionStyle','captionPos','jumpCuts','cleanAudio','ctaType','background','music'];
+const BOOL_KEYS = ['captions','sfx','cleanAudio'];
+for (const k of SETTING_KEYS) $(k).onchange = () => patch({settings: {[k]: BOOL_KEYS.includes(k) ? $(k).value === 'true' : $(k).value}});
+for (const k of ['hook','cta']) $(k).onchange = () => patch({settings: {[k]: $(k).value.trim()}});
+
+// ---------- jobs ----------
+function settings() { return {language: $('language').value, model: $('model').value}; }
+$('transcribeBtn').onclick = () => { if (confirmReplace()) startJob('transcribe'); };
+$('renderBtn').onclick = () => startJob('render');
+function confirmReplace() { return !proj.segments.some((s) => s.overlay) || window.confirm('Transcribing again replaces your captions and animations. Continue?'); }
+async function startJob(kind) {
+  try { const {id} = await api(`/api/talk/${proj.slug}/${kind}`, {method:'POST', body:{settings: settings()}}); watch(id); }
+  catch (e) { toast(e.message); }
+}
+function watch(id) {
+  if (watcher) watcher.close();
+  $('progress').classList.remove('hidden');
+  const lines = [];
+  const es = new EventSource(`/api/jobs/${id}/events`);
+  watcher = es; render(proj);
+  const upd = (d) => {
+    $('barFill').style.width = Math.round(d.progress) + '%'; $('pct').textContent = Math.round(d.progress) + '%'; $('stageText').textContent = d.stage;
+    if (d.line) { lines.push(d.line); if (lines.length > 200) lines.shift(); $('log').textContent = lines.join('\n'); $('log').scrollTop = 1e9; }
+  };
+  es.addEventListener('init', (e) => { const d = JSON.parse(e.data); d.log.slice(-200).forEach((l) => lines.push(l)); upd(d); });
+  es.addEventListener('log', (e) => upd(JSON.parse(e.data)));
+  es.addEventListener('end', async (e) => {
+    es.close(); watcher = null;
+    const d = JSON.parse(e.data);
+    if (d.status !== 'done') { $('progress').querySelector('details').open = true; toast('Something failed. See the log.'); }
+    else toast(d.file?.endsWith('.mp4') ? 'Video ready!' : 'Transcript ready. Add animations, then render.', true);
+    render(await api(`/api/talk/${proj.slug}`));
+  });
+  es.onerror = () => { if (es.readyState === EventSource.CLOSED) { watcher = null; render(proj); } };
+}
+function showResult(file, qc) {
+  $('result').classList.remove('hidden');
+  const src = `/out/${encodeURIComponent(file)}`;
+  if (!$('final').src.includes(src)) $('final').src = src + '?t=' + Date.now();
+  $('download').href = src;
+  $('qc').innerHTML = qc ? '<b>Quality check</b>' + qc.checks.map((c) => `<div class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'} ${esc(c.name)}: <span class="muted">${esc(c.detail)}</span></div>`).join('') + (qc.fixed || []).map((f) => `<div class="ok">🔧 ${esc(f)}</div>`).join('') : '';
+}
+
+// ---------- projects ----------
+async function loadList(sel) {
+  cfg = await api('/api/talk');
+  $('pick').innerHTML = '<option value="">+ New video</option>' + cfg.projects.map((p) => `<option value="${p.slug}">${esc(p.title)} · ${p.status}</option>`).join('');
+  $('pick').value = sel || '';
+}
+$('pick').onchange = async () => {
+  const slug = $('pick').value; LS.set('talk', slug);
+  $('result').classList.add('hidden'); $('player').removeAttribute('src');
+  render(slug ? await api(`/api/talk/${slug}`) : null);
+};
+(async () => {
+  await loadList();
+  if (!cfg.ffmpeg) toast('ffmpeg not found. Install it with: winget install Gyan.FFmpeg');
+  const last = LS.get('talk');
+  if (last && cfg.projects.some((p) => p.slug === last)) { $('pick').value = last; render(await api(`/api/talk/${last}`)); }
+  const cur = await fetch('/api/current').then((r) => r.ok ? r.json() : null).catch(() => null);
+  if (cur?.kind?.startsWith('talk') && proj) watch(cur.id);
+})();
+</script>
+</body>
+</html>

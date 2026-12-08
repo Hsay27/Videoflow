@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Animated Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0d17; --panel: #131627; --panel2: #1a1e33; --line: #262b45;
+    --text: #eef0fa; --muted: #8f96b8; --accent: #7c5cff; --accent2: #22d3ee;
+    --ok: #34d399; --warn: #fbbf24; --err: #f87171; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 Inter, system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; font-weight: 800; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  nav { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  nav a { color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 8px; font-weight: 500; }
+  nav a.on { background: var(--accent); color: #fff; }
+  .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 20px 24px; max-width: 1600px; margin: 0 auto; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; padding: 16px; } aside { order: -1; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 20px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .card h2 .n { background: var(--accent); color: #fff; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; letter-spacing: 0; }
+  .card h2 .r { margin-left: auto; display: flex; gap: 6px; text-transform: none; letter-spacing: 0; }
+  label.f { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; font-weight: 500; }
+  input[type=text], select, textarea { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 12px; font: inherit; outline: none; }
+  textarea { resize: vertical; line-height: 1.5; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .btn { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(90deg, var(--accent), #5b8cff 60%, var(--accent2)); border: 0; color: #fff; }
+  .btn.big { width: 100%; padding: 13px; font-size: 15px; }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+  .btn.ok { border-color: var(--ok); color: var(--ok); }
+  .muted { color: var(--muted); }
+  .chars { display: flex; flex-direction: column; gap: 10px; }
+  .charRow { display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: start; }
+  @media (max-width: 640px) { .charRow { grid-template-columns: 1fr; } }
+  .charGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .sceneGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .tile { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .tile.approved { border-color: var(--ok); }
+  .img { position: relative; background: #07080f; display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+  .img.portrait { aspect-ratio: 9/16; }
+  .img.ref { aspect-ratio: 3/4; }
+  .img img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  .img .badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; color: #fff; }
+  .img .badge.ok { background: var(--ok); color: #04140f; }
+  .spin { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent2); border-radius: 50%; animation: s 0.9s linear infinite; margin: 0 auto 8px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .tbody { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .tbody textarea { font-size: 13px; padding: 8px 10px; }
+  .tbody .lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .acts { display: flex; gap: 6px; margin-top: auto; }
+  .acts .btn { flex: 1; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  details .grid { margin: 8px 0 0; grid-template-columns: 1fr; gap: 6px; }
+  .dur { font-size: 11px; color: var(--muted); }
+  aside .card { position: sticky; top: 20px; }
+  .cost { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 13px; }
+  .cost b { text-align: right; font-variant-numeric: tabular-nums; }
+  .cost .total { font-size: 18px; font-weight: 800; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+  .banner { background: #3b2a06; border: 1px solid var(--warn); color: #fde68a; padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; }
+  .banner code { background: rgba(0,0,0,0.3); padding: 1px 6px; border-radius: 5px; }
+  .bar { height: 8px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.3s; }
+  .pmeta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; gap: 10px; }
+  pre.log { max-height: 160px; overflow: auto; background: #0e1020; border-radius: 10px; padding: 8px 10px; font: 11px/1.5 ui-monospace, monospace; color: var(--muted); margin: 8px 0 0; white-space: pre-wrap; }
+  video.final { width: 100%; border-radius: 12px; margin-top: 12px; background: #000; aspect-ratio: 9/16; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--err); color: #fff; padding: 10px 18px; border-radius: 10px; font-weight: 600; display: none; z-index: 20; max-width: 90vw; }
+  .toast.info { background: var(--accent); }
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; place-items: center; z-index: 30; cursor: zoom-out; padding: 20px; }
+  .lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">▶</div>
+  <h1>Script → Video</h1>
+  <nav><a href="/">Slides</a><a href="/talk.html">Talking Head</a><a href="/ai.html" class="on">AI Animated</a></nav>
+  <div class="spacer"></div>
+  <select id="projectPick" style="width:auto;min-width:220px"></select>
+</header>
+
+<main>
+  <section>
+    <div class="banner hidden" id="keyBanner">
+      <b>fal.ai key missing.</b> Create a file named <code>.env</code> in the project folder containing
+      <code>FAL_KEY=your_key_here</code> (get one at fal.ai → Dashboard → Keys), then reload this page.
+    </div>
+
+    <!-- STEP 1: story -->
+    <div class="card" id="storyCard">
+      <h2><span class="n">1</span> Story</h2>
+      <div class="grid">
+        <div><label class="f">Story name</label><input type="text" id="name" value="My Short" /></div>
+        <div><label class="f">Scene planner (LLM)</label><select id="llm"></select></div>
+      </div>
+      <label class="f">Script</label>
+      <textarea id="script" rows="9" placeholder="Paste your story / narration here. The AI splits it into scenes and keeps your words for the voiceover."></textarea>
+      <div style="margin-top:16px">
+        <label class="f">Characters <span class="muted">(define once, reused in every scene. Leave empty and the AI will invent them.)</span></label>
+        <div class="chars" id="charEditor"></div>
+        <button class="btn sm" id="addChar" style="margin-top:8px">+ Add character</button>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div><label class="f">Image model</label><select id="imageModel"></select></div>
+        <div><label class="f">Video model</label><select id="videoModel"></select></div>
+        <div><label class="f">Voice language</label><select id="locale"></select></div>
+        <div><label class="f">Voice</label><select id="voice"></select></div>
+        <div><label class="f">Background music <span class="muted">(public/music)</span></label><select id="music"></select></div>
+        <div><label class="f">Captions</label><select id="captions"><option value="true">On</option><option value="false">Off</option></select></div>
+      </div>
+      <button class="btn primary big" id="planBtn">Plan scenes (≈ $0.01)</button>
+    </div>
+
+    <!-- STEP 2: characters -->
+    <div class="card hidden" id="charCard">
+      <h2><span class="n">2</span> Characters <span class="r"><button class="btn sm" id="genAllChars">Generate missing</button></span></h2>
+      <div class="charGrid" id="charGrid"></div>
+      <button class="btn sm" id="addCharLater" style="margin-top:12px">+ Add character</button>
+    </div>
+
+    <!-- STEP 3: scenes -->
+    <div class="card hidden" id="sceneCard">
+      <h2><span class="n">3</span> Scenes: review images <span class="r">
+        <button class="btn sm" id="genAllScenes">Generate missing images</button>
+        <button class="btn sm" id="approveAll">Approve all</button>
+      </span></h2>
+      <div class="sceneGrid" id="sceneGrid"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card" id="sideCard">
+      <h2>Cost &amp; render</h2>
+      <div id="noProject" class="muted">Plan a story to see the cost estimate.</div>
+      <div id="costBox" class="hidden">
+        <div class="cost">
+          <span>Images left (<span id="cImgN">0</span>)</span><b id="cImg">$0.00</b>
+          <span>Video clips (<span id="cClipN">0</span>, <span id="cClipS">0</span>s)</span><b id="cVid">$0.00</b>
+          <span class="total">Still to pay</span><b class="total" id="cTotal">$0.00</b>
+          <span class="muted">Spent on this story</span><b class="muted" id="cSpent">$0.00</b>
+          <span class="muted">Video length</span><b class="muted" id="cLen">0s</b>
+        </div>
+        <div style="margin-top:14px"><label class="f">Video model</label><select id="videoModel2"></select></div>
+        <div class="note">Estimates use fal.ai list prices. Cached images and clips are free, and only changed scenes are paid for again.</div>
+        <button class="btn primary big" id="renderBtn" style="margin-top:14px" disabled>Generate video</button>
+        <div class="note" id="renderHint"></div>
+        <div id="progress" class="hidden">
+          <div class="bar"><i id="barFill"></i></div>
+          <div class="pmeta"><span id="stageText">Starting</span><span id="pct">0%</span></div>
+          <details><summary>Log</summary><pre class="log" id="log"></pre></details>
+        </div>
+        <video class="final hidden" id="final" controls playsinline></video>
+        <a class="btn hidden" id="download" style="display:block;text-align:center;margin-top:10px;text-decoration:none" download>Download MP4</a>
+      </div>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox"><img id="lbImg" alt="" /></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const money = (n) => '$' + (n || 0).toFixed(2);
+const LS = {get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }};
+let cfg = null, proj = null, voices = [];
+const busy = new Set(); // ids currently generating
+
+function toast(msg, info) { const t = $('toast'); t.textContent = msg; t.className = 'toast' + (info ? ' info' : ''); t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = 'none'), 5000); }
+async function api(url, opts = {}) {
+  const r = await fetch(url, {headers: {'Content-Type': 'application/json'}, ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
+  return j;
+}
+$('lightbox').onclick = () => ($('lightbox').style.display = 'none');
+const zoom = (src) => { $('lbImg').src = src; $('lightbox').style.display = 'grid'; };
+
+// ---------------- setup form ----------------
+function charEditorRow(c = {name: '', description: ''}) {
+  const row = document.createElement('div');
+  row.className = 'charRow';
+  row.innerHTML = `<input type="text" placeholder="Name, e.g. Neer" value="${esc(c.name)}" />
+    <textarea rows="2" placeholder="Look: e.g. a woman made entirely of glossy translucent blue water, wearing a red-and-gold silk saree, gold bangles, kind eyes, hair as flowing water">${esc(c.description)}</textarea>
+    <button class="btn sm" title="Remove">✕</button>`;
+  row.querySelector('button').onclick = () => row.remove();
+  $('charEditor').appendChild(row);
+}
+$('addChar').onclick = () => charEditorRow();
+
+function fillSelect(sel, items, value) {
+  sel.innerHTML = items.map((i) => `<option value="${esc(i.id)}">${esc(i.label)}</option>`).join('');
+  if (value) sel.value = value;
+}
+async function loadVoices() {
+  voices = await fetch('/api/voices').then((r) => r.json()).catch(() => []);
+  const dn = new Intl.DisplayNames(['en'], {type: 'language'});
+  const locales = [...new Set(voices.map((v) => v.locale))].sort();
+  const label = (l) => { try { const [a, b] = l.split('-'); return `${dn.of(a)} (${b})`; } catch { return l; } };
+  const pinned = ['en-US', 'en-IN', 'en-GB', 'hi-IN'].filter((l) => locales.includes(l));
+  $('locale').innerHTML = pinned.concat(locales.filter((l) => !pinned.includes(l))).map((l) => `<option value="${l}">${label(l)}</option>`).join('');
+  const v = cfg.defaults.voice;
+  $('locale').value = v.split('-').slice(0, 2).join('-');
+  fillVoices(v);
+}
+function fillVoices(pick) {
+  const loc = $('locale').value;
+  const list = voices.filter((v) => v.locale === loc);
+  $('voice').innerHTML = list.map((v) => `<option value="${v.name}">${v.name.replace(loc + '-', '').replace('Neural', '')} · ${v.gender}</option>`).join('');
+  if (list.some((v) => v.name === pick)) $('voice').value = pick;
+}
+$('locale').onchange = () => { fillVoices(); saveSettings(); };
+
+function settingsFromForm() {
+  return {
+    llm: $('llm').value, imageModel: $('imageModel').value, videoModel: $('videoModel').value,
+    voice: $('voice').value || cfg.defaults.voice, music: $('music').value, captions: $('captions').value === 'true',
+  };
+}
+async function saveSettings() {
+  if (!proj) return;
+  try { render(await api(`/api/ai/projects/${proj.slug}`, {method: 'PUT', body: {settings: settingsFromForm()}})); } catch (e) { toast(e.message); }
+}
+['imageModel', 'voice', 'music', 'captions'].forEach((id) => ($(id).onchange = saveSettings));
+$('videoModel').onchange = () => { $('videoModel2').value = $('videoModel').value; saveSettings(); };
+$('videoModel2').onchange = () => { $('videoModel').value = $('videoModel2').value; saveSettings(); };
+
+$('planBtn').onclick = async () => {
+  if (!$('script').value.trim()) return toast('Paste a script first');
+  const characters = [...$('charEditor').children].map((r) => ({name: r.querySelector('input').value, description: r.querySelector('textarea').value})).filter((c) => c.name.trim());
+  $('planBtn').disabled = true; $('planBtn').textContent = 'Planning scenes and voiceover…';
+  try {
+    const p = await api('/api/ai/projects', {method: 'POST', body: {name: $('name').value, script: $('script').value, characters, settings: settingsFromForm()}});
+    LS.set('aiProject', p.slug);
+    await loadProjects(p.slug);
+    render(p);
+    $('charCard').scrollIntoView({behavior: 'smooth'});
+  } catch (e) { toast(e.message); }
+  $('planBtn').disabled = false; $('planBtn').textContent = 'Plan scenes (≈ $0.01)';
+};
+
+// ---------------- project rendering ----------------
+function render(p) {
+  proj = p;
+  const has = Boolean(p);
+  $('charCard').classList.toggle('hidden', !has);
+  $('sceneCard').classList.toggle('hidden', !has);
+  $('noProject').classList.toggle('hidden', has);
+  $('costBox').classList.toggle('hidden', !has);
+  if (!has) return;
+  $('name').value = p.title; $('script').value = p.script;
+  $('llm').value = p.settings.llm; $('imageModel').value = p.settings.imageModel;
+  $('videoModel').value = $('videoModel2').value = p.settings.videoModel;
+  $('music').value = p.settings.music || ''; $('captions').value = String(p.settings.captions);
+  if (voices.length) { $('locale').value = p.settings.voice.split('-').slice(0, 2).join('-'); fillVoices(p.settings.voice); }
+  $('planBtn').textContent = 'Re-plan as a new story (≈ $0.01)';
+  $('charEditor').innerHTML = ''; p.characters.forEach((c) => charEditorRow(c));
+
+  const imgPrice = cfg.imageModels.find((m) => m.id === p.settings.imageModel)?.price ?? 0;
+  // characters
+  $('charGrid').innerHTML = p.characters.map((c) => `
+    <div class="tile" data-c="${c.id}">
+      <div class="img ref">${busy.has(c.id) ? '<div><div class="spin"></div>Generating…</div>' : c.image ? `<img src="/media/cache/${c.image.file}" alt="" />` : 'No reference yet'}</div>
+      <div class="tbody">
+        <b>${esc(c.name)}</b>
+        <textarea rows="4" data-field="description">${esc(c.description)}</textarea>
+        <div class="acts"><button class="btn sm" data-act="gen" ${busy.has(c.id) || !cfg.hasKey ? 'disabled' : ''}>${c.image ? 'Regenerate' : 'Generate'} · ${money(imgPrice)}</button></div>
+      </div>
+    </div>`).join('') || '<div class="muted">No characters in this story.</div>';
+  $('charGrid').querySelectorAll('.tile').forEach((t) => {
+    const id = t.dataset.c;
+    const c = p.characters.find((x) => x.id === id);
+    t.querySelector('img')?.addEventListener('click', (e) => zoom(e.target.src));
+    t.querySelector('[data-act=gen]').onclick = () => genCharacter(id, Boolean(c.image));
+    t.querySelector('textarea').onchange = (e) => patch({characters: [{id, description: e.target.value}]});
+  });
+
+  // scenes
+  const charNames = p.characters.map((c) => c.name);
+  $('sceneGrid').innerHTML = p.scenes.map((s, i) => {
+    const sec = s.audio ? (s.audio.duration + 0.35).toFixed(1) : '3.0';
+    const needs = s.characters.filter((n) => !p.characters.find((c) => c.name === n)?.image);
+    return `
+    <div class="tile ${s.approved ? 'approved' : ''}" data-s="${s.id}">
+      <div class="img portrait">
+        ${busy.has(s.id) ? '<div><div class="spin"></div>Generating…</div>' : s.image ? `<img src="/media/cache/${s.image.file}" alt="" />` : (needs.length ? `Generate ${esc(needs.join(', '))} first` : 'No image yet')}
+        <span class="badge ${s.approved ? 'ok' : ''}">${i + 1}${s.approved ? ' · approved' : ''}</span>
+      </div>
+      <div class="tbody">
+        <div class="lbl">Narration <span class="dur">· ${sec}s ${s.audio ? `<a href="#" data-act="play" style="color:var(--accent2)">▶ listen</a>` : ''}</span></div>
+        <textarea rows="3" data-field="narration">${esc(s.narration)}</textarea>
+        <div class="lbl">Visual</div>
+        <textarea rows="4" data-field="visual">${esc(s.visual)}</textarea>
+        <details><summary>Shot, emotion, motion, characters</summary><div class="grid">
+          <input type="text" data-field="shot" value="${esc(s.shot)}" placeholder="Shot" />
+          <input type="text" data-field="emotion" value="${esc(s.emotion)}" placeholder="Emotion" />
+          <textarea rows="2" data-field="motion" placeholder="Motion + camera move">${esc(s.motion)}</textarea>
+          <input type="text" data-field="characters" value="${esc(s.characters.join(', '))}" placeholder="Characters: ${esc(charNames.join(', '))}" />
+        </div></details>
+        <div class="acts">
+          <button class="btn sm" data-act="gen" ${busy.has(s.id) || needs.length || !cfg.hasKey ? 'disabled' : ''}>${s.image ? 'Regenerate' : 'Generate'} · ${money(imgPrice)}</button>
+          <button class="btn sm ${s.approved ? 'ok' : ''}" data-act="approve" ${s.image ? '' : 'disabled'}>${s.approved ? '✓ Approved' : 'Approve'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  $('sceneGrid').querySelectorAll('.tile').forEach((t) => {
+    const id = t.dataset.s;
+    const s = p.scenes.find((x) => x.id === id);
+    t.querySelector('img')?.addEventListener('click', (e) => zoom(e.target.src));
+    t.querySelector('[data-act=gen]').onclick = () => genScene(id, Boolean(s.image));
+    t.querySelector('[data-act=approve]').onclick = () => patch({scenes: [{id, approved: !s.approved}]});
+    t.querySelector('[data-act=play]')?.addEventListener('click', (e) => { e.preventDefault(); new Audio(`/media/audio/${p.slug}/${s.audio.file}`).play(); });
+    t.querySelectorAll('[data-field]').forEach((el) => (el.onchange = () => {
+      let v = el.value;
+      if (el.dataset.field === 'characters') v = v.split(',').map((x) => x.trim()).filter((x) => charNames.includes(x));
+      patch({scenes: [{id, [el.dataset.field]: v}]});
+    }));
+  });
+
+  // cost
+  const e = p.estimate;
+  $('cImgN').textContent = e.imagesLeft; $('cImg').textContent = money(e.imagesCost);
+  $('cClipN').textContent = e.clipsLeft; $('cClipS').textContent = e.clipSeconds; $('cVid').textContent = money(e.videoCost);
+  $('cTotal').textContent = money(e.remaining); $('cSpent').textContent = money(e.spent); $('cLen').textContent = e.videoLength + 's';
+  const notApproved = p.scenes.filter((s) => !s.approved).length;
+  const rendering = Boolean(watcher);
+  $('renderBtn').disabled = notApproved > 0 || rendering || !cfg.hasKey;
+  $('renderBtn').textContent = rendering ? 'Generating…' : `Generate video · ${money(e.videoCost)}`;
+  $('renderHint').textContent = notApproved ? `Approve all scene images first (${notApproved} left).` : '';
+  if (p.video && !rendering) showFinal(p.video);
+}
+
+async function patch(body) {
+  try { render(await api(`/api/ai/projects/${proj.slug}`, {method: 'PUT', body})); } catch (e) { toast(e.message); }
+}
+async function genCharacter(id, regenerate) {
+  busy.add(id); render(proj);
+  try { const p = await api(`/api/ai/projects/${proj.slug}/characters/${id}/image`, {method: 'POST', body: {regenerate}}); busy.delete(id); render(p); }
+  catch (e) { busy.delete(id); render(proj); toast(e.message); }
+}
+async function genScene(id, regenerate) {
+  busy.add(id); render(proj);
+  try { const p = await api(`/api/ai/projects/${proj.slug}/scenes/${id}/image`, {method: 'POST', body: {regenerate}}); busy.delete(id); render(p); }
+  catch (e) { busy.delete(id); render(proj); toast(e.message); }
+}
+async function poolRun(ids, fn, limit = 3) {
+  let i = 0;
+  await Promise.all(Array.from({length: Math.min(limit, ids.length)}, async () => { while (i < ids.length) await fn(ids[i++]); }));
+}
+$('genAllChars').onclick = () => poolRun(proj.characters.filter((c) => !c.image && !busy.has(c.id)).map((c) => c.id), (id) => genCharacter(id, false));
+$('genAllScenes').onclick = async () => {
+  await $('genAllChars').onclick();
+  await poolRun(proj.scenes.filter((s) => !s.image && !busy.has(s.id)).map((s) => s.id), (id) => genScene(id, false));
+};
+$('approveAll').onclick = () => patch({scenes: proj.scenes.filter((s) => s.image).map((s) => ({id: s.id, approved: true}))});
+$('addCharLater').onclick = () => {
+  const name = prompt('Character name?'); if (!name) return;
+  const description = prompt(`What does ${name} look like? (material, face, hair, outfit, colours)`) || '';
+  patch({characters: [{name, description}]});
+};
+
+// ---------------- render job ----------------
+let watcher = null;
+function showFinal(file) {
+  const v = $('final');
+  const src = `/out/${encodeURIComponent(file)}`;
+  if (!v.src.endsWith(src)) v.src = src + '?t=' + Date.now();
+  v.classList.remove('hidden');
+  $('download').href = src; $('download').classList.remove('hidden');
+}
+function watchJob(id) {
+  if (watcher) watcher.close();
+  $('progress').classList.remove('hidden');
+  const lines = [];
+  const es = new EventSource(`/api/jobs/${id}/events`);
+  watcher = es;
+  if (proj) render(proj);
+  const upd = (d) => {
+    $('barFill').style.width = Math.round(d.progress) + '%'; $('pct').textContent = Math.round(d.progress) + '%';
+    $('stageText').textContent = d.stage;
+    if (d.line) { lines.push(d.line); if (lines.length > 200) lines.shift(); $('log').textContent = lines.join('\n'); $('log').scrollTop = 1e9; }
+  };
+  es.addEventListener('init', (e) => { const d = JSON.parse(e.data); d.log.slice(-200).forEach((l) => lines.push(l)); upd(d); });
+  es.addEventListener('log', (e) => upd(JSON.parse(e.data)));
+  es.addEventListener('end', async (e) => {
+    es.close(); watcher = null;
+    const d = JSON.parse(e.data);
+    if (d.status === 'done') { toast('Video ready!', true); showFinal(d.file); }
+    else { $('progress').querySelector('details').open = true; toast('Render failed. See the log.'); }
+    if (proj) render(await api(`/api/ai/projects/${proj.slug}`));
+  });
+  es.onerror = () => { if (es.readyState === EventSource.CLOSED) { watcher = null; if (proj) render(proj); } };
+}
+$('renderBtn').onclick = async () => {
+  if (!confirmCost()) return;
+  try { const {id} = await api(`/api/ai/projects/${proj.slug}/render`, {method: 'POST'}); $('final').classList.add('hidden'); watchJob(id); }
+  catch (e) { toast(e.message); }
+};
+function confirmCost() {
+  const c = proj.estimate.videoCost;
+  return c < 0.01 || window.confirm(`This will animate ${proj.estimate.clipsLeft} clip(s) for about ${money(c)} on fal.ai. Continue?`);
+}
+
+// ---------------- projects ----------------
+async function loadProjects(select) {
+  const list = await api('/api/ai/projects');
+  $('projectPick').innerHTML = '<option value="">+ New story</option>' + list.map((p) => `<option value="${p.slug}">${esc(p.title)} · ${p.scenes} scenes</option>`).join('');
+  $('projectPick').value = select || '';
+}
+$('projectPick').onchange = async () => {
+  const slug = $('projectPick').value;
+  LS.set('aiProject', slug);
+  if (!slug) { proj = null; render(null); $('charEditor').innerHTML = ''; charEditorRow(); $('script').value = ''; $('planBtn').textContent = 'Plan scenes (≈ $0.01)'; $('final').classList.add('hidden'); $('download').classList.add('hidden'); return; }
+  render(await api(`/api/ai/projects/${slug}`));
+};
+
+(async () => {
+  cfg = await api('/api/ai/config');
+  $('keyBanner').classList.toggle('hidden', cfg.hasKey);
+  fillSelect($('llm'), cfg.llms, cfg.defaults.llm);
+  fillSelect($('imageModel'), cfg.imageModels.map((m) => ({id: m.id, label: `${m.label} · ${money(m.price)}/img`})), cfg.defaults.imageModel);
+  const vms = cfg.videoModels.map((m) => ({id: m.id, label: `${m.label} · $${m.pricePerSecond.toFixed(3)}/s`}));
+  fillSelect($('videoModel'), vms, cfg.defaults.videoModel); fillSelect($('videoModel2'), vms, cfg.defaults.videoModel);
+  $('music').innerHTML = '<option value="">None</option>' + cfg.music.map((m) => `<option>${esc(m)}</option>`).join('');
+  charEditorRow();
+  await loadVoices();
+  const last = LS.get('aiProject');
+  await loadProjects();
+  if (last) { try { $('projectPick').value = last; render(await api(`/api/ai/projects/${last}`)); } catch { LS.set('aiProject', ''); } }
+  const cur = await fetch('/api/current').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (cur?.kind === 'ai') watchJob(cur.id);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{
+  "title": "Untitled",
+  "format": "portrait",
+  "theme": "sunset",
+  "captions": true,
+  "music": null,
+  "musicVolume": 0.12,
+  "sfx": true,
+  "fps": 30,
+  "scenes": [
+    {
+      "type": "title",
+      "headline": "Storyboard Test",
+      "sub": "fast preview",
+      "bullets": [],
+      "code": "",
+      "narration": "This checks the storyboard.",
+      "audio": "build/sb-test/scene-0.mp3",
+      "words": [
+        {
+          "text": "This",
+          "start": 0.1,
+          "end": 0.23750000000000002
+        },
+        {
+          "text": "checks",
+          "start": 0.2375,
+          "end": 0.4875
+        },
+        {
+          "text": "the",
+          "start": 0.5,
+          "end": 0.575
+        },
+        {
+          "text": "storyboard",
+          "start": 0.5875,
+          "end": 1.2125
+        }
+      ],
+      "durationInFrames": 78
+    },
+    {
+      "type": "stat",
+      "headline": "42%",
+      "sub": "faster than before",
+      "bullets": [],
+      "code": "",
+      "narration": "A number scene.",
+      "audio": "build/sb-test/scene-1.mp3",
+      "words": [
+        {
+          "text": "A",
+          "start": 0.0875,
+          "end": 0.11249999999999999
+        },
+        {
+          "text": "number",
+          "start": 0.125,
+          "end": 0.375
+        },
+        {
+          "text": "scene",
+          "start": 0.3875,
+          "end": 0.75
+        }
+      ],
+      "durationInFrames": 78
+    },
+    {
+      "type": "bullets",
+      "headline": "Three steps",
+      "sub": "",
+      "bullets": [
+        "Write",
+        "Preview",
+        "Render"
+      ],
+      "code": "",
+      "narration": "And a list scene.",
+      "audio": "build/sb-test/scene-2.mp3",
+      "words": [
+        {
+          "text": "And",
+          "start": 0.0875,
+          "end": 0.15
+        },
+        {
+          "text": "a",
+          "start": 0.15,
+          "end": 0.2
+        },
+        {
+          "text": "list",
+          "start": 0.2125,
+          "end": 0.5
+        },
+        {
+          "text": "scene",
+          "start": 0.5,
+          "end": 0.875
+        }
+      ],
+      "durationInFrames": 78
+    }
+  ]
+}

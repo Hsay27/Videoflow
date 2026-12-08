@@ -1,0 +1,17 @@
+node_modules/
+out/
+public/build/
+__pycache__/
+.env
+ai-cache/
+ai-projects/
+talk-projects/
+out/storyboard/
+
+# rendered media (kept in Desktop/Video-media-archive or channel folders)
+*.mp4
+*.mov
+*.webm
+*.mkv
+tinytales-test/
+tools/clips/test/
